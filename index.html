@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17231d">
+  <title>兵器小镇 · AI 讲解助手</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #19241d;
+      --muted: #758078;
+      --paper: #f6f5ef;
+      --green: #315d45;
+      --line: #e8e8df;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      height: 68px; padding: 0 max(6vw, 24px); display: flex; align-items: center;
+      justify-content: space-between; background: #17231d; color: white;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 650; letter-spacing: .04em; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #728676; border-radius: 10px; color: #d4c59e; font-size: 18px; }
+    .top-note { color: #bac5bb; font-size: 12px; }
+    main { width: min(1140px, 90vw); margin: 0 auto; }
+    .hero { display: grid; grid-template-columns: 1fr 340px; gap: 36px; align-items: center; padding: 58px 0 38px; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 25px; height: 1px; background: #78927d; }
+    h1 { margin: 15px 0 12px; font-family: Georgia, "Songti SC", "STSong", serif; font-size: clamp(35px, 5vw, 54px); line-height: 1.12; letter-spacing: .025em; }
+    h1 span { color: #75896e; }
+    .hero-copy { max-width: 560px; color: #69736b; font-size: 15px; line-height: 1.9; }
+    .hero-art {
+      position: relative; min-height: 192px; display: grid; place-items: center; overflow: hidden;
+      border: 1px solid #dedfd5; border-radius: 4px; background: linear-gradient(145deg, #e8e9df, #d9dfd2);
+    }
+    .hero-art::before, .hero-art::after { content: ""; position: absolute; border: 1px solid #aab6a4; border-radius: 50%; width: 160px; height: 160px; }
+    .hero-art::after { width: 218px; height: 218px; border-color: #bdc5b8; }
+    .art-icon { z-index: 1; font-size: 92px; filter: grayscale(.55); transform: rotate(-13deg); }
+    .art-caption { position: absolute; right: 14px; bottom: 12px; z-index: 2; color: #647168; font-size: 10px; letter-spacing: .12em; }
+    .content { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, .8fr); gap: 22px; padding-bottom: 50px; }
+    .panel { border: 1px solid var(--line); background: #fffefa; }
+    .chat-panel { min-height: 464px; display: flex; flex-direction: column; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 23px; border-bottom: 1px solid var(--line); }
+    .panel-title { font-size: 14px; font-weight: 700; }
+    .status { color: #758078; font-size: 11px; display: flex; align-items: center; gap: 7px; }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #77a57c; }
+    .conversation { flex: 1; max-height: 350px; overflow-y: auto; padding: 22px 23px; }
+    .welcome { display: flex; gap: 12px; margin-bottom: 20px; }
+    .avatar { flex: 0 0 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: #eaf0e8; font-size: 16px; }
+    .bubble { max-width: 88%; padding: 13px 15px; border-radius: 2px 12px 12px 12px; background: #f2f3ed; color: #39443b; font-size: 13px; line-height: 1.85; white-space: pre-wrap; }
+    .bubble strong { color: #284c38; }
+    .user-row { display: flex; justify-content: flex-end; margin: 14px 0; }
+    .user-bubble { background: #315d45; color: white; border-radius: 12px 2px 12px 12px; }
+    .assistant-row { display: flex; gap: 12px; margin: 14px 0; }
+    .answer-label { display: block; margin-bottom: 4px; color: #849087; font-size: 10px; }
+    .suggestions { padding: 0 23px 15px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .suggestion { padding: 8px 11px; border: 1px solid #e4e7df; border-radius: 20px; background: transparent; color: #657067; font-size: 11px; transition: .2s; }
+    .suggestion:hover { border-color: #74917a; color: var(--green); background: #f3f6f1; }
+    .input-wrap { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--line); }
+    .input-wrap input { flex: 1; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 13px; }
+    .input-wrap input::placeholder { color: #a0a79f; }
+    .send { width: 38px; height: 38px; border: 0; border-radius: 10px; color: white; background: #315d45; font-size: 17px; transition: .2s; }
+    .send:hover { background: #244633; transform: translateY(-1px); }
+    .kb-panel { align-self: start; }
+    .kb-head { padding: 20px 19px 15px; display: flex; align-items: baseline; justify-content: space-between; }
+    .kb-head small { color: #9aa097; font-size: 10px; }
+    .exhibit { display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-top: 1px solid #f0f0e9; cursor: pointer; transition: .18s; }
+    .exhibit:hover { background: #f7f8f3; }
+    .exhibit-icon { display: grid; place-items: center; flex: 0 0 39px; height: 39px; border-radius: 12px; background: #f0f1e9; font-size: 20px; }
+    .exhibit-title { font-size: 12px; font-weight: 650; }
+    .exhibit-desc { margin-top: 4px; color: #899188; font-size: 10px; }
+    .kb-foot { padding: 15px 18px; border-top: 1px solid var(--line); color: #8b938b; font-size: 10px; line-height: 1.7; }
+    footer { padding: 16px 0 25px; border-top: 1px solid #e3e4dc; color: #92998f; font-size: 10px; display: flex; justify-content: space-between; }
+    @media (max-width: 760px) {
+      .topbar { height: 58px; padding: 0 5vw; }
+      .top-note { display: none; }
+      main { width: 90vw; }
+      .hero { grid-template-columns: 1fr; gap: 18px; padding: 38px 0 25px; }
+      .hero-art { min-height: 125px; }
+      .art-icon { font-size: 66px; }
+      .content { grid-template-columns: 1fr; }
+      .chat-panel { min-height: 430px; }
+      .kb-panel { order: 2; }
+      footer { gap: 12px; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">兵</span><span>兵器小镇 · 讲解助手</span></div>
+    <div class="top-note">让历史知识，变得触手可及</div>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">HISTORY, MADE SIMPLE</div>
+        <h1>听懂兵器，<span>读懂历史。</span></h1>
+        <div class="hero-copy">从一件兵器出发，探索古人的智慧。问我关于投石车、弩、盔甲等展项的问题，我会用简单易懂的方式为你讲解。</div>
+      </div>
+      <div class="hero-art" aria-label="兵器知识插画"><span class="art-icon">🏹</span><span class="art-caption">KNOWLEDGE · CURIOSITY · HISTORY</span></div>
+    </section>
+    <section class="content">
+      <div class="panel chat-panel">
+        <div class="panel-head"><div class="panel-title">和讲解员聊一聊</div><div class="status">知识库已就绪</div></div>
+        <div class="conversation" id="conversation" aria-live="polite">
+          <div class="welcome">
+            <div class="avatar">✦</div>
+            <div><span class="answer-label">小镇讲解员</span><div class="bubble">你好！我是兵器小镇的 AI 讲解助手。你对哪件展品好奇？<br><strong>试着问我：投石车是怎么把石头抛出去的？</strong></div></div>
+          </div>
+        </div>
+        <div class="suggestions">
+          <button class="suggestion" data-question="投石车是怎么把石头抛出去的？">投石车怎么发射？</button>
+          <button class="suggestion" data-question="弩和弓有什么区别？">弩和弓有什么区别？</button>
+          <button class="suggestion" data-question="古代盔甲是怎么保护人的？">盔甲如何防护？</button>
+        </div>
+        <form class="input-wrap" id="question-form">
+          <input id="question" autocomplete="off" aria-label="输入你的问题" placeholder="输入你的问题，例如：古人怎么制作弩？">
+          <button class="send" type="submit" aria-label="发送问题">↑</button>
+        </form>
+      </div>
+      <aside class="panel kb-panel">
+        <div class="kb-head"><div class="panel-title">探索知识库</div><small>5 个科普展项</small></div>
+        <div class="exhibit" data-question="投石车是怎么把石头抛出去的？"><div class="exhibit-icon">🪨</div><div><div class="exhibit-title">投石车</div><div class="exhibit-desc">杠杆原理与配重的力量</div></div></div>
+        <div class="exhibit" data-question="弩和弓有什么区别？"><div class="exhibit-icon">🏹</div><div><div class="exhibit-title">弩</div><div class="exhibit-desc">机械结构带来的发射方式</div></div></div>
+        <div class="exhibit" data-question="古代盔甲是怎么保护人的？"><div class="exhibit-icon">🛡️</div><div><div class="exhibit-title">古代盔甲</div><div class="exhibit-desc">材料、结构与防护的平衡</div></div></div>
+        <div class="exhibit" data-question="火铳是什么，它和火枪有什么关系？"><div class="exhibit-icon">⚙️</div><div><div class="exhibit-title">火铳</div><div class="exhibit-desc">早期管形火器的发展</div></div></div>
+        <div class="exhibit" data-question="古代城墙为什么有垛口？"><div class="exhibit-icon">🏰</div><div><div class="exhibit-title">城防与城墙</div><div class="exhibit-desc">防御工事如何协同工作</div></div></div>
+        <div class="kb-foot">当前为内置科普知识库演示。内容基于通用历史常识整理，正式用于小镇展陈时，建议以公开展品资料校订补充。</div>
+      </aside>
+    </section>
+    <footer><span>兵器小镇 AI 讲解助手 · 科普体验版</span><span>寓教于乐，探索历史背后的科学</span></footer>
+  </main>
+  <script>
+    const knowledge = [
+      {
+        keywords: ["投石车", "抛石", "石头", "杠杆"],
+        answer: "可以把投石车想成一只特别有力的“长手臂”。它利用<strong>杠杆原理</strong>：一端放置或连接配重，另一端的兜袋装上石块。释放配重后，长臂快速转动，兜袋里的石块就被抛向远处。<br><br>简单说，就是把配重下降时的能量，变成投臂转动和石块飞行的能量。不同类型的投石机结构不完全相同，有些主要靠人力拉绳，有些则使用配重。"
+      },
+      {
+        keywords: ["弩", "弓", "弩机"],
+        answer: "弓主要靠射手持续拉住弓弦、瞄准后再放手；弩则把弓臂横装在弩身上，并用<strong>弩机</strong>挂住弦，瞄准后扣动扳机释放。<br><br>可以把弩理解成“装有机械扳机的弓”。这种结构能帮助弩手保持拉弦状态，也让瞄准和发射的步骤有所不同。弓和弩在不同历史时期、不同场景各有用途。"
+      },
+      {
+        keywords: ["盔甲", "铠甲", "甲胄", "防护"],
+        answer: "古代盔甲的核心思路，是用材料和结构分散冲击、遮护身体重要部位。常见形制包括由许多小甲片连接而成的札甲，也有整片材料制成的护具。<br><br>甲片彼此搭接，身体活动时仍能弯曲；头盔、胸背等部位则提供重点保护。盔甲需要在防护、灵活和重量之间取舍，并不能让穿戴者完全免受伤害。"
+      },
+      {
+        keywords: ["火铳", "火器", "火枪", "火药"],
+        answer: "火铳是早期的一类管形火器。它利用火药燃烧产生的高温气体推动弹丸向前，是火药技术应用于兵器的重要形式之一。<br><br>早期火铳的点火、装填和瞄准方式，与后来的火器并不相同；随着金属加工、点火装置和制造工艺的发展，火器形制也不断变化。它的历史体现了材料、化学和机械技术的进步。"
+      },
+      {
+        keywords: ["城墙", "城防", "垛口", "城楼"],
+        answer: "城墙不只是一道高墙，而是一套防御设施的一部分。墙体提供阻隔，城门负责出入，城楼便于观察，墙顶的垛口则能让守城者观察外部并利用墙体遮挡。<br><br>城墙还会结合壕沟、关隘等地形和设施。它们共同体现了古人如何利用地势、建筑和组织来加强防御。"
+      }
+    ];
+    const conversation = document.getElementById("conversation");
+    const input = document.getElementById("question");
+    function answerQuestion(question) {
+      const text = question.trim();
+      if (!text) return;
+      conversation.insertAdjacentHTML("beforeend",
+        `<div class="user-row"><div class="bubble user-bubble">${escapeHtml(text)}</div></div>`);
+      const match = knowledge.find(item => item.keywords.some(word => text.includes(word)));
+      const answer = match
+        ? match.answer
+        : "这个问题很有意思！目前我的演示知识库主要收录了<strong>投石车、弩、古代盔甲、火铳和城防</strong>。你可以换个角度问问这些展项；如果是小镇的具体展品信息，建议以现场说明或官方公开资料为准。";
+      conversation.insertAdjacentHTML("beforeend",
+        `<div class="assistant-row"><div class="avatar">✦</div><div><span class="answer-label">小镇讲解员 · 科普解释</span><div class="bubble">${answer}</div></div></div>`);
+      conversation.scrollTop = conversation.scrollHeight;
+      input.value = "";
+      input.focus();
+    }
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+    document.getElementById("question-form").addEventListener("submit", event => {
+      event.preventDefault();
+      answerQuestion(input.value);
+    });
+    document.querySelectorAll("[data-question]").forEach(button => {
+      button.addEventListener("click", () => answerQuestion(button.dataset.question));
+    });
+  </script>
+</body>
+</html>
